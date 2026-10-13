@@ -108,6 +108,12 @@ namespace tremotesf {
         freeSpaceLabel->setContentsMargins(8, 0, 0, 0);
         mLayout->addWidget(freeSpaceLabel);
 
+        mMergeSourceSeparator = new StatusBarSeparator(this);
+        mLayout->addWidget(mMergeSourceSeparator);
+
+        mMergeSourceLabel = new QLabel(this);
+        mLayout->addWidget(mMergeSourceLabel);
+
         updateLayout();
         QObject::connect(mRpc, &Rpc::connectionStateChanged, this, &MainWindowStatusBar::updateLayout);
         QObject::connect(Servers::instance(), &Servers::hasServersChanged, this, &MainWindowStatusBar::updateLayout);
@@ -162,6 +168,13 @@ namespace tremotesf {
         return QStatusBar::event(event);
     }
 
+    void MainWindowStatusBar::setMergeSource(const QString& name) {
+        //: Status bar label, %1 is the name of the torrent marked as merge source
+        mMergeSourceLabel->setText(qApp->translate("tremotesf", "Merge source: %1").arg(name));
+        mHasMergeSource = !name.isEmpty();
+        updateLayout();
+    }
+
     void MainWindowStatusBar::updateLayout() {
         if (Servers::instance()->hasServers()) {
             mServerButton->setIcon(QIcon{});
@@ -172,6 +185,8 @@ namespace tremotesf {
                 for (auto* widget : widgetsAfter(mStatusLabel, mLayout)) {
                     widget->show();
                 }
+                mMergeSourceSeparator->setVisible(mHasMergeSource);
+                mMergeSourceLabel->setVisible(mHasMergeSource);
             } else {
                 for (auto* widget : widgetsAfter(mStatusLabel, mLayout)) {
                     widget->hide();

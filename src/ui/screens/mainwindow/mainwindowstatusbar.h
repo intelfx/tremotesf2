@@ -23,6 +23,9 @@ namespace tremotesf {
     public:
         explicit MainWindowStatusBar(const Rpc* rpc, QWidget* parent = nullptr);
 
+        // Empty name hides the merge source
+        void setMergeSource(const QString& name);
+
     protected:
         bool event(QEvent* event) override;
 
@@ -41,6 +44,9 @@ namespace tremotesf {
         StatusBarSeparator* mFirstSeparator{};
         QLabel* mStatusLabel{};
         QAction* mAltSpeedLimitsAction{};
+        StatusBarSeparator* mMergeSourceSeparator{};
+        QLabel* mMergeSourceLabel{};
+        bool mHasMergeSource{};
 
     signals:
         void showConnectionSettingsDialog();
