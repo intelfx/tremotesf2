@@ -8,6 +8,7 @@
 #include <optional>
 
 #include <QObject>
+#include <QString>
 #include <QTime>
 
 #include "pathutils.h"
@@ -27,6 +28,7 @@ namespace tremotesf {
         [[nodiscard]] bool hasTableMode() const;
         [[nodiscard]] bool hasTrackerListProperty() const;
         [[nodiscard]] bool hasLabelsProperty() const;
+        [[nodiscard]] bool hasProxySettings() const;
 
     private:
         int mRpcVersion;
@@ -101,6 +103,10 @@ namespace tremotesf {
         bool lpdEnabled = false;
         int maximumPeersPerTorrent = 0;
         int maximumPeersGlobally = 0;
+
+        // nullopt means that Transmission takes the proxy from its environment variables
+        std::optional<QString> proxyUrl;
+        QString proxyRules;
     };
 
     struct ServerSettingsToSave {
@@ -144,6 +150,10 @@ namespace tremotesf {
         std::optional<bool> lpdEnabled;
         std::optional<int> maximumPeersPerTorrent;
         std::optional<int> maximumPeersGlobally;
+
+        // Inner nullopt means that Transmission takes the proxy from its environment variables
+        std::optional<std::optional<QString>> proxyUrl;
+        std::optional<QString> proxyRules;
     };
 
     class ServerSettings final : public QObject {

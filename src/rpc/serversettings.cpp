@@ -61,6 +61,13 @@ namespace tremotesf {
         constexpr auto maximumPeersPerTorrentKey = "peer-limit-per-torrent"_L1;
         constexpr auto maximumPeersGloballyKey = "peer-limit-global"_L1;
 
+        constexpr auto proxyUrlKey = "proxy_url"_L1;
+        constexpr auto proxyRulesKey = "proxy_rules"_L1;
+
+        QJsonValue proxyUrlToJson(const std::optional<QString>& url) {
+            return url ? QJsonValue(*url) : QJsonValue(QJsonValue::Null);
+        }
+
         constexpr auto alternativeSpeedLimitsDaysMapper = EnumMapper(
             std::array{
                 // (1 << 0)
@@ -106,6 +113,8 @@ namespace tremotesf {
     bool ServerCapabilities::hasTrackerListProperty() const { return (mRpcVersion >= 17); }
 
     bool ServerCapabilities::hasLabelsProperty() const { return (mRpcVersion >= 16); }
+
+    bool ServerCapabilities::hasProxySettings() const { return (mRpcVersion >= 20); }
 
     ServerSettings::ServerSettings(Rpc* rpc, QObject* parent) : QObject(parent), mRpc(rpc) {}
 
@@ -217,6 +226,16 @@ namespace tremotesf {
         setChanged(mData.lpdEnabled, serverSettings.value(lpdEnabledKey).toBool(), changed);
         setChanged(mData.maximumPeersPerTorrent, serverSettings.value(maximumPeersPerTorrentKey).toInt(), changed);
         setChanged(mData.maximumPeersGlobally, serverSettings.value(maximumPeersGloballyKey).toInt(), changed);
+
+        if (mData.serverCapabilities().hasProxySettings()) {
+            const auto proxyUrl = serverSettings.value(proxyUrlKey);
+            setChanged(
+                mData.proxyUrl,
+                proxyUrl.isString() ? std::optional(proxyUrl.toString()) : std::nullopt,
+                changed
+            );
+            setChanged(mData.proxyRules, serverSettings.value(proxyRulesKey).toString(), changed);
+        }
 
         if (changed) {
             emit this->changed();
@@ -382,6 +401,15 @@ namespace tremotesf {
         if (changes.maximumPeersGlobally) {
             mData.maximumPeersGlobally = *changes.maximumPeersGlobally;
             properties.insert(maximumPeersGloballyKey, mData.maximumPeersGlobally);
+        }
+
+        if (changes.proxyUrl) {
+            mData.proxyUrl = std::move(*changes.proxyUrl);
+            properties.insert(proxyUrlKey, proxyUrlToJson(mData.proxyUrl));
+        }
+        if (changes.proxyRules) {
+            mData.proxyRules = std::move(*changes.proxyRules);
+            properties.insert(proxyRulesKey, mData.proxyRules);
         }
 
         if (!properties.isEmpty()) {
