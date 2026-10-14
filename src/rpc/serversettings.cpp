@@ -118,6 +118,8 @@ namespace tremotesf {
 
     bool ServerCapabilities::canMergeTorrents() const { return (mRpcVersion >= 20); }
 
+    bool ServerCapabilities::canSetFilePaths() const { return (mRpcVersion >= 20); }
+
     ServerSettings::ServerSettings(Rpc* rpc, QObject* parent) : QObject(parent), mRpc(rpc) {}
 
     void ServerSettings::setAlternativeSpeedLimitsEnabled(bool enabled) {

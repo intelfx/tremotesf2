@@ -30,6 +30,7 @@ namespace tremotesf {
         [[nodiscard]] bool hasLabelsProperty() const;
         [[nodiscard]] bool hasProxySettings() const;
         [[nodiscard]] bool canMergeTorrents() const;
+        [[nodiscard]] bool canSetFilePaths() const;
 
     private:
         int mRpcVersion;
